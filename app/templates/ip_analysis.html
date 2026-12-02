@@ -1,0 +1,598 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>IP Analysis | SentinelX</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/effects.css') }}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #080d18;
+            color: #e8eefc;
+            font-family: Arial, sans-serif;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            flex-shrink: 0;
+            background: #0d1525;
+            border-right: 1px solid #1d2b43;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 50px;
+        }
+
+        .logo span {
+            color: #4285ff;
+        }
+
+        .menu-title {
+            color: #72829e;
+            font-size: 11px;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-radius: 9px;
+            color: #aab8ce;
+            font-size: 14px;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: #18315b;
+            color: #72aaff;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+        }
+
+        .back-link {
+            color: #80b3ff;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .description {
+            color: #8797b2;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .status {
+            color: #70d99b;
+            font-size: 12px;
+            margin-bottom: 25px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: #111d31;
+            border: 1px solid #20314d;
+            border-radius: 13px;
+            padding: 22px;
+        }
+
+        .summary-card p {
+            color: #8b9ab3;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .summary-card h2 {
+            font-size: 29px;
+        }
+
+        .blue { color: #70a8ff; }
+        .red { color: #ff6478; }
+        .orange { color: #ffad5c; }
+        .green { color: #55d6a0; }
+
+        .panel {
+            background: #111d31;
+            border: 1px solid #20314d;
+            border-radius: 13px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .panel-header h3 {
+            font-size: 17px;
+        }
+
+        .record-count {
+            color: #8b9ab3;
+            font-size: 12px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1250px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 16px 12px;
+            border-bottom: 1px solid #24334b;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        th {
+            color: #8ea4c6;
+            font-weight: normal;
+            background: #142238;
+        }
+
+        td {
+            color: #d2dced;
+        }
+
+        tbody tr:hover {
+            background: #17253a;
+        }
+
+        .ip-address {
+            color: #80b3ff;
+            font-weight: bold;
+        }
+
+        .danger {
+            color: #ff7888;
+            font-weight: bold;
+        }
+
+        .safe {
+            color: #55d6a0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .badge-low {
+            color: #55d6a0;
+            background: #102c25;
+            border: 1px solid #1d5947;
+        }
+
+        .badge-medium {
+            color: #ffad5c;
+            background: #302519;
+            border: 1px solid #76532e;
+        }
+
+        .badge-high {
+            color: #ff7888;
+            background: #321b20;
+            border: 1px solid #70404d;
+        }
+
+        .badge-none {
+            color: #9baac0;
+            background: #202d40;
+            border: 1px solid #35445a;
+        }
+
+        .score-cell {
+            min-width: 125px;
+        }
+
+        .score-value {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .score-track {
+            width: 100%;
+            height: 6px;
+            background: #29364a;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            width: 0;
+            height: 100%;
+            background: #ff6478;
+            border-radius: 10px;
+        }
+
+        .score-fill.medium-fill {
+            background: #ffad5c;
+        }
+
+        .score-fill.low-fill {
+            background: #45c98b;
+        }
+
+        .reputation-reason {
+            color: #8797b2;
+            white-space: normal;
+            min-width: 190px;
+            max-width: 260px;
+            line-height: 1.6;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 45px;
+            color: #8494ad;
+            line-height: 1.8;
+        }
+
+        .empty h3 {
+            color: #dce5f5;
+            margin-bottom: 10px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #63738e;
+            font-size: 12px;
+            margin-top: 45px;
+        }
+
+        @media (max-width: 1100px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                width: 75px;
+                padding: 25px 10px;
+            }
+
+            .logo {
+                font-size: 17px;
+            }
+
+            .menu-title {
+                display: none;
+            }
+
+            .menu-item {
+                font-size: 11px;
+                padding: 12px 5px;
+            }
+
+            .main {
+                padding: 20px 14px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="logo">Sentinel<span>X.</span></div>
+
+        <div class="menu-title">MAIN MENU</div>
+
+        <a href="/" class="menu-item">Dashboard</a>
+        <a href="/events" class="menu-item">Security Events</a>
+        <a href="/threats" class="menu-item">Threat Detection</a>
+        <a href="/ip-analysis" class="menu-item active">IP Analysis</a>
+        <a href="/reports" class="menu-item">Reports</a>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <h1>IP Analysis Centre</h1>
+            <a href="/" class="back-link">Back to Dashboard</a>
+        </header>
+
+        <p class="description">
+            Analyse source IP addresses, authentication activity,
+            suspicious login patterns and local IP reputation
+            recorded by SentinelX.
+        </p>
+
+        <div class="status">
+            IP Behavioural Analysis Engine Active
+        </div>
+
+        {% set ns = namespace(total=0, high=0, medium=0, low=0) %}
+
+        {% for ip in ip_data %}
+            {% set ns.total = ns.total + 1 %}
+
+            {% if ip.reputation_level == "HIGH" %}
+                {% set ns.high = ns.high + 1 %}
+            {% elif ip.reputation_level == "MEDIUM" %}
+                {% set ns.medium = ns.medium + 1 %}
+            {% elif ip.reputation_level == "LOW" %}
+                {% set ns.low = ns.low + 1 %}
+            {% endif %}
+        {% endfor %}
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <p>Total Monitored IPs</p>
+                <h2 class="blue">{{ ns.total }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <p>High Risk IPs</p>
+                <h2 class="red">{{ ns.high }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Medium Risk IPs</p>
+                <h2 class="orange">{{ ns.medium }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Low Risk IPs</p>
+                <h2 class="green">{{ ns.low }}</h2>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <h3>Source IP Intelligence & Reputation</h3>
+                <span class="record-count">
+                    {{ ns.total }} IP records
+                </span>
+            </div>
+
+            {% if ip_data %}
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Source IP</th>
+                                <th>Total Events</th>
+                                <th>Failed Logins</th>
+                                <th>Successful Logins</th>
+                                <th>Security Alert</th>
+                                <th>Reputation</th>
+                                <th>Risk Score</th>
+                                <th>IP Type</th>
+                                <th>Risk Explanation</th>
+                                <th>Last Seen</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for ip in ip_data %}
+
+                                <tr>
+
+                                    <td class="ip-address">
+                                        {{ ip.source_ip }}
+                                    </td>
+
+                                    <td>{{ ip.total_events }}</td>
+
+                                    <td class="danger">
+                                        {{ ip.failed_logins }}
+                                    </td>
+
+                                    <td class="safe">
+                                        {{ ip.successful_logins }}
+                                    </td>
+
+                                    <td>
+
+                                        {% if ip.severity == "CRITICAL" %}
+                                            <span class="badge badge-high">CRITICAL</span>
+
+                                        {% elif ip.severity == "HIGH" %}
+                                            <span class="badge badge-high">HIGH</span>
+
+                                        {% elif ip.severity == "MEDIUM" %}
+                                            <span class="badge badge-medium">MEDIUM</span>
+
+                                        {% else %}
+                                            <span class="badge badge-none">NONE</span>
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if ip.reputation_level == "HIGH" %}
+                                            <span class="badge badge-high">HIGH</span>
+
+                                        {% elif ip.reputation_level == "MEDIUM" %}
+                                            <span class="badge badge-medium">MEDIUM</span>
+
+                                        {% elif ip.reputation_level == "LOW" %}
+                                            <span class="badge badge-low">LOW</span>
+
+                                        {% else %}
+                                            <span class="badge badge-none">UNKNOWN</span>
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td class="score-cell">
+
+                                        <span class="score-value">
+                                            {{ ip.reputation_score }}/100
+                                        </span>
+
+                                        <div class="score-track">
+                                            <div
+                                                class="score-fill"
+                                                data-score="{{ ip.reputation_score }}"
+                                                data-level="{{ ip.reputation_level }}">
+                                            </div>
+                                        </div>
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if ip.is_private %}
+                                            Private
+
+                                        {% elif ip.is_global %}
+                                            Public
+
+                                        {% else %}
+                                            Other
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td class="reputation-reason">
+                                        {{ ip.reputation_reason }}
+                                    </td>
+
+                                    <td>{{ ip.last_seen }}</td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="empty">
+                    <h3>No IP Data Available</h3>
+
+                    <p>
+                        Run the log analysis engine to populate IP records.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <footer class="footer">
+            SentinelX Security Monitoring System | 2026
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const scoreBars = document.querySelectorAll(".score-fill");
+
+        scoreBars.forEach(function (bar) {
+
+            let score = Number(bar.dataset.score);
+            const level = bar.dataset.level;
+
+            if (!Number.isFinite(score)) {
+                score = 0;
+            }
+
+            score = Math.max(0, Math.min(100, score));
+
+            bar.style.width = score + "%";
+
+            if (level === "MEDIUM") {
+                bar.classList.add("medium-fill");
+            } else if (level === "LOW") {
+                bar.classList.add("low-fill");
+            }
+
+        });
+
+    });
+</script>
+
+</body>
+</html>

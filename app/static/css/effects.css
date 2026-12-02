@@ -1,0 +1,364 @@
+
+/* ==========================================
+   SENTINELX - GLOBAL PREMIUM GLASS UI
+   Shared across all five pages
+========================================== */
+
+:root {
+    --glass-bg: rgba(17, 30, 52, 0.52);
+    --glass-bg-hover: rgba(28, 47, 78, 0.68);
+    --glass-border: rgba(145, 185, 255, 0.20);
+    --glass-highlight: rgba(255, 255, 255, 0.10);
+    --blue-glow: rgba(55, 130, 255, 0.20);
+    --text-main: #e8eefc;
+}
+
+/* GLOBAL BACKGROUND */
+
+html {
+    min-height: 100%;
+    background: #070c18;
+}
+
+body {
+    min-height: 100vh;
+    color: var(--text-main) !important;
+    background:
+        radial-gradient(
+            ellipse at 85% 10%,
+            rgba(25, 91, 190, 0.22),
+            transparent 38%
+        ),
+        radial-gradient(
+            ellipse at 10% 85%,
+            rgba(0, 145, 255, 0.14),
+            transparent 40%
+        ),
+        linear-gradient(135deg, #070c18, #0b1629 55%, #080e1b) !important;
+    background-attachment: fixed !important;
+    perspective: 1200px;
+    overflow-x: hidden;
+}
+
+/* AMBIENT LIGHTING */
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: 0.13;
+    pointer-events: none;
+    z-index: 0;
+    animation: ambientFloat 14s ease-in-out infinite alternate;
+}
+
+body::before {
+    background: #126bff;
+    top: -180px;
+    right: -120px;
+}
+
+body::after {
+    background: #00aaff;
+    bottom: -200px;
+    left: -130px;
+    animation-delay: -6s;
+}
+
+@keyframes ambientFloat {
+    from {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+        transform: translate3d(-45px, 55px, 0) scale(1.25);
+    }
+}
+
+/* KEEP CONTENT ABOVE BACKGROUND LIGHTING */
+
+.layout {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+}
+
+/* SIDEBAR GLASS */
+
+.sidebar {
+    position: relative;
+    background: rgba(8, 17, 33, 0.68) !important;
+    backdrop-filter: blur(24px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+    border-right: 1px solid rgba(140, 180, 255, 0.16) !important;
+    box-shadow: 8px 0 35px rgba(0, 0, 0, 0.18);
+}
+
+.logo span {
+    text-shadow: 0 0 18px rgba(70, 145, 255, 0.75);
+}
+
+/* NAVIGATION */
+
+.menu-item {
+    position: relative;
+    border: 1px solid transparent;
+    transition: all 0.35s ease !important;
+}
+
+.menu-item:hover {
+    background: rgba(50, 100, 180, 0.20) !important;
+    border-color: rgba(100, 160, 255, 0.22);
+    color: #91bcff !important;
+    transform: translateX(6px);
+    box-shadow: 0 5px 22px rgba(35, 105, 230, 0.16);
+}
+
+.menu-item.active {
+    background: linear-gradient(
+        110deg,
+        rgba(40, 95, 175, 0.42),
+        rgba(25, 55, 100, 0.38)
+    ) !important;
+    border-color: rgba(110, 165, 255, 0.25);
+    color: #a4c8ff !important;
+    box-shadow:
+        0 5px 20px rgba(30, 100, 220, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* MAIN CONTENT ANIMATION */
+
+.main {
+    position: relative;
+    animation: pageEntrance 0.8s ease both;
+}
+
+@keyframes pageEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+        filter: blur(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+/* GLASS STATISTIC CARDS */
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--glass-bg) !important;
+    backdrop-filter: blur(22px) saturate(165%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 16px !important;
+    box-shadow:
+        0 12px 35px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 var(--glass-highlight) !important;
+    transform-style: preserve-3d;
+    transition:
+        transform 0.45s cubic-bezier(.2,.8,.2,1),
+        background 0.4s ease,
+        box-shadow 0.4s ease !important;
+}
+
+.stat-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.11),
+        transparent 42%
+    );
+    pointer-events: none;
+    z-index: -1;
+}
+
+.stat-card:hover {
+    background: var(--glass-bg-hover) !important;
+    transform:
+        perspective(1000px)
+        translateY(-10px)
+        rotateX(6deg)
+        rotateY(-4deg)
+        scale(1.02) !important;
+    border-color: rgba(105, 165, 255, 0.55) !important;
+    box-shadow:
+        0 22px 45px rgba(0, 0, 0, 0.38),
+        0 0 28px var(--blue-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+/* GLASS PANELS - DASHBOARD AND OTHER PAGES */
+
+.panel,
+.content-panel {
+    position: relative;
+    overflow: hidden;
+    background: var(--glass-bg) !important;
+    backdrop-filter: blur(24px) saturate(155%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(155%) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 17px !important;
+    box-shadow:
+        0 15px 38px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
+    transition: all 0.4s ease !important;
+}
+
+.panel:hover,
+.content-panel:hover {
+    background: rgba(24, 42, 70, 0.63) !important;
+    border-color: rgba(110, 170, 255, 0.42) !important;
+    box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.32),
+        0 0 25px rgba(50, 120, 255, 0.10) !important;
+}
+
+/* GLASS ALERTS */
+
+.alert-card,
+.threat-card,
+.threat-item {
+    position: relative;
+    background: rgba(60, 32, 49, 0.42) !important;
+    backdrop-filter: blur(18px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+    border: 1px solid rgba(255, 115, 145, 0.28) !important;
+    border-left: 4px solid #ff6478 !important;
+    border-radius: 12px !important;
+    box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    transition: all 0.35s ease !important;
+}
+
+.alert-card:hover,
+.threat-card:hover,
+.threat-item:hover {
+    background: rgba(75, 38, 58, 0.56) !important;
+    transform: translateY(-4px) translateX(3px) !important;
+    box-shadow:
+        0 15px 32px rgba(0, 0, 0, 0.30),
+        0 0 20px rgba(255, 75, 110, 0.12) !important;
+}
+
+/* TABLE GLASS EFFECT */
+
+.table-wrapper {
+    border-radius: 12px;
+    overflow-x: auto;
+    background: rgba(10, 20, 38, 0.28);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(140, 180, 255, 0.12);
+}
+
+table {
+    background: transparent !important;
+}
+
+thead {
+    background: rgba(50, 85, 135, 0.25);
+}
+
+th {
+    color: #a9c5ed !important;
+}
+
+td {
+    color: #d8e4f5 !important;
+}
+
+th,
+td {
+    border-bottom-color: rgba(140, 180, 255, 0.12) !important;
+}
+
+tbody tr {
+    transition: background 0.25s ease;
+}
+
+tbody tr:hover {
+    background: rgba(65, 125, 220, 0.13) !important;
+}
+
+/* REPORT ROWS */
+
+.report-row {
+    transition: all 0.3s ease;
+}
+
+.report-row:hover {
+    padding-left: 9px;
+    background: rgba(70, 130, 220, 0.08);
+}
+
+/* BUTTONS */
+
+button,
+button[type="submit"],
+.download-button {
+    transition: all 0.3s ease !important;
+}
+
+button:hover,
+button[type="submit"]:hover,
+.download-button:hover {
+    transform: translateY(-4px) scale(1.025);
+    box-shadow: 0 12px 28px rgba(40, 110, 255, 0.28);
+}
+
+/* HEADINGS AND LINKS */
+
+.topbar h1,
+.welcome h2 {
+    text-shadow: 0 3px 18px rgba(75, 135, 255, 0.12);
+}
+
+.back-link {
+    transition: all 0.25s ease;
+}
+
+.back-link:hover {
+    color: #b3d2ff !important;
+    text-shadow: 0 0 12px rgba(90, 155, 255, 0.5);
+}
+
+/* FOOTER */
+
+.footer {
+    opacity: 0.8;
+}
+
+/* RESPONSIVE AND ACCESSIBILITY */
+
+@media (max-width: 650px) {
+    .sidebar {
+        backdrop-filter: blur(16px) !important;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px) !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}

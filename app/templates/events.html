@@ -1,0 +1,637 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Events | SentinelX</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/effects.css') }}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #080d18;
+            color: #e8eefc;
+            font-family: Arial, sans-serif;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            flex-shrink: 0;
+            background: #0d1525;
+            border-right: 1px solid #1d2b43;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 50px;
+        }
+
+        .logo span {
+            color: #4285ff;
+        }
+
+        .menu-title {
+            color: #72829e;
+            font-size: 11px;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-radius: 9px;
+            color: #aab8ce;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: #18315b;
+            color: #72aaff;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+        }
+
+        .back-link {
+            color: #80b3ff;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .description {
+            color: #8797b2;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: #111d31;
+            border: 1px solid #20314d;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .summary-card p {
+            color: #8da0bd;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .summary-card h2 {
+            font-size: 26px;
+        }
+
+        .panel {
+            background: #111d31;
+            border: 1px solid #20314d;
+            border-radius: 13px;
+            padding: 25px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .panel-header span {
+            color: #8da0bd;
+            font-size: 12px;
+        }
+
+        .live-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #55d6a0 !important;
+            margin-right: 10px;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            background: #55d6a0;
+            border-radius: 50%;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 15px 12px;
+            border-bottom: 1px solid #24334b;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        th {
+            color: #8ea4c6;
+            font-weight: normal;
+        }
+
+        td {
+            color: #d2dced;
+        }
+
+        .source-windows {
+            color: #72aaff;
+            font-weight: bold;
+        }
+
+        .source-auth {
+            color: #aab8ce;
+        }
+
+        .event-success {
+            color: #55d6a0;
+            font-weight: bold;
+        }
+
+        .event-failed {
+            color: #ff7888;
+            font-weight: bold;
+        }
+
+        .event-id {
+            color: #f5b942;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #8494ad;
+            padding: 35px 10px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #63738e;
+            font-size: 12px;
+            margin-top: 45px;
+        }
+
+        @media(max-width: 900px) {
+            .summary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 650px) {
+            .sidebar {
+                width: 75px;
+                padding: 25px 10px;
+            }
+
+            .logo {
+                font-size: 17px;
+            }
+
+            .menu-title {
+                display: none;
+            }
+
+            .menu-item {
+                font-size: 11px;
+                padding: 12px 5px;
+            }
+
+            .main {
+                padding: 20px 14px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="logo">Sentinel<span>X.</span></div>
+
+        <div class="menu-title">MAIN MENU</div>
+
+        <a href="/" class="menu-item">Dashboard</a>
+        <a href="/events" class="menu-item active">Security Events</a>
+        <a href="/threats" class="menu-item">Threat Detection</a>
+        <a href="/ip-analysis" class="menu-item">IP Analysis</a>
+        <a href="/reports" class="menu-item">Reports</a>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <h1>Security Events</h1>
+            <a href="/" class="back-link">Back to Dashboard</a>
+        </header>
+
+        <p class="description">
+            Monitor authentication activity from SentinelX logs
+            and genuine Windows Security Event records.
+        </p>
+
+        <section class="summary">
+
+            <div class="summary-card">
+                <p>Total Events Displayed</p>
+                <h2 id="total-events">{{ events|length }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Windows Security Events</p>
+                <h2 id="windows-events">
+                    {{ events|selectattr('source', 'equalto', 'WINDOWS SECURITY')|list|length }}
+                </h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Authentication Log Events</p>
+                <h2 id="auth-events">
+                    {{ events|selectattr('source', 'equalto', 'AUTH LOG')|list|length }}
+                </h2>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-header">
+
+                <h3>Recorded Security Activity</h3>
+
+                <div>
+                    <span class="live-status">
+                        <span class="live-dot"></span>
+                        LIVE MONITORING
+                    </span>
+
+                    <span id="latest-count">
+                        Latest {{ events|length }} records
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Record</th>
+                            <th>Source</th>
+                            <th>Timestamp (PKT)</th>
+                            <th>Source IP</th>
+                            <th>Username</th>
+                            <th>Event Type</th>
+                            <th>Windows Event ID</th>
+                            <th>Logon Type</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="events-table-body">
+
+                        {% for event in events %}
+
+                        <tr>
+                            <td>{{ event.id }}</td>
+
+                            <td>
+                                {% if event.source == "WINDOWS SECURITY" %}
+                                    <span class="source-windows">WINDOWS</span>
+                                {% else %}
+                                    <span class="source-auth">AUTH LOG</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="event-timestamp"
+                                data-timestamp="{{ event.timestamp }}">
+                                {{ event.timestamp }}
+                            </td>
+
+                            <td>{{ event.source_ip or "Unavailable" }}</td>
+
+                            <td>{{ event.username or "UNKNOWN" }}</td>
+
+                            <td>
+                                {% if event.event_type == "failed_login" %}
+                                    <span class="event-failed">FAILED LOGIN</span>
+                                {% else %}
+                                    <span class="event-success">
+                                        {{ event.event_type|upper }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if event.windows_event_id %}
+                                    <span class="event-id">
+                                        {{ event.windows_event_id }}
+                                    </span>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>{{ event.logon_type or "—" }}</td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="8" class="empty-state">
+                                No security events found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            SentinelX Security Monitoring System | 2026
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+
+    const UPDATE_INTERVAL = 3000;
+    let updateInProgress = false;
+
+    // Convert UTC timestamps to Pakistan Standard Time.
+    function formatPakistanTime(timestamp) {
+
+        if (!timestamp) {
+            return "Unavailable";
+        }
+
+        let normalized = String(timestamp).trim().replace(" ", "T");
+
+        // Treat timezone-free database timestamps as UTC.
+        if (!/(Z|[+-]\d{2}:?\d{2})$/i.test(normalized)) {
+            normalized += "Z";
+        }
+
+        const date = new Date(normalized);
+
+        if (Number.isNaN(date.getTime())) {
+            return String(timestamp);
+        }
+
+        const parts = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Karachi",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false
+        }).formatToParts(date);
+
+        const get = type =>
+            parts.find(part => part.type === type)?.value || "";
+
+        return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}:${get("second")}`;
+    }
+
+
+    // Format timestamps initially rendered by Flask.
+    function formatInitialTimestamps() {
+
+        document.querySelectorAll(".event-timestamp").forEach(cell => {
+
+            cell.textContent = formatPakistanTime(
+                cell.dataset.timestamp
+            );
+
+        });
+
+    }
+
+
+    async function updateSecurityEvents() {
+
+        if (updateInProgress) {
+            return;
+        }
+
+        updateInProgress = true;
+
+        try {
+
+            const response = await fetch(
+                "/api/dashboard-data",
+                {
+                    cache: "no-store"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(`HTTP error: ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            const events = Array.isArray(data.events)
+                ? data.events
+                : [];
+
+            const tbody = document.getElementById(
+                "events-table-body"
+            );
+
+            const fragment = document.createDocumentFragment();
+
+            let windowsCount = 0;
+            let authCount = 0;
+
+            events.forEach(event => {
+
+                const isWindows =
+                    event.source === "WINDOWS SECURITY";
+
+                if (isWindows) {
+                    windowsCount++;
+                } else {
+                    authCount++;
+                }
+
+                const row = document.createElement("tr");
+
+                const eventType = event.event_type || "UNKNOWN";
+
+                const values = [
+                    event.id || "",
+                    isWindows ? "WINDOWS" : "AUTH LOG",
+                    formatPakistanTime(event.timestamp),
+                    event.source_ip || "Unavailable",
+                    event.username || "UNKNOWN",
+                    eventType === "failed_login"
+                        ? "FAILED LOGIN"
+                        : eventType.toUpperCase(),
+                    event.windows_event_id || "—",
+                    event.logon_type || "—"
+                ];
+
+                values.forEach((value, index) => {
+
+                    const cell = document.createElement("td");
+                    const span = document.createElement("span");
+
+                    span.textContent = String(value);
+
+                    if (index === 1) {
+                        span.className = isWindows
+                            ? "source-windows"
+                            : "source-auth";
+                    }
+
+                    if (index === 5) {
+                        span.className =
+                            eventType === "failed_login"
+                                ? "event-failed"
+                                : "event-success";
+                    }
+
+                    if (index === 6 && event.windows_event_id) {
+                        span.className = "event-id";
+                    }
+
+                    cell.appendChild(span);
+                    row.appendChild(cell);
+
+                });
+
+                fragment.appendChild(row);
+
+            });
+
+            if (events.length === 0) {
+
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 8;
+                cell.className = "empty-state";
+                cell.textContent = "No security events found.";
+
+                row.appendChild(cell);
+                fragment.appendChild(row);
+
+            }
+
+            tbody.replaceChildren(fragment);
+
+            document.getElementById("total-events").textContent =
+                events.length;
+
+            document.getElementById("windows-events").textContent =
+                windowsCount;
+
+            document.getElementById("auth-events").textContent =
+                authCount;
+
+            document.getElementById("latest-count").textContent =
+                `Latest ${events.length} records`;
+
+        } catch (error) {
+
+            console.error(
+                "SentinelX event update failed:",
+                error
+            );
+
+        } finally {
+
+            updateInProgress = false;
+
+        }
+
+    }
+
+
+    // Format initial timestamps.
+    formatInitialTimestamps();
+
+    // Load live events immediately.
+    updateSecurityEvents();
+
+    // Refresh every three seconds.
+    setInterval(updateSecurityEvents, UPDATE_INTERVAL);
+
+</script>
+
+</body>
+</html>

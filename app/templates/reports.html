@@ -1,0 +1,608 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentinelX | Advanced Security Reports</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #070b15;
+    --panel: rgba(17, 29, 49, 0.82);
+    --border: rgba(91, 143, 220, 0.25);
+    --blue: #5797ff;
+    --text: #e8eefc;
+    --muted: #8b9ab3;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+/* Ambient background */
+
+.background-glow {
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.16;
+    pointer-events: none;
+    z-index: -1;
+    animation: glowMove 12s ease-in-out infinite alternate;
+}
+
+.glow-one {
+    background: #075cff;
+    top: 5%;
+    right: -180px;
+}
+
+.glow-two {
+    background: #00a8ff;
+    bottom: -200px;
+    left: 10%;
+    animation-delay: -5s;
+}
+
+@keyframes glowMove {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(-70px, 50px) scale(1.2); }
+}
+
+/* Layout */
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 245px;
+    flex-shrink: 0;
+    background: rgba(11, 19, 34, 0.94);
+    border-right: 1px solid var(--border);
+    padding: 30px 20px;
+    backdrop-filter: blur(20px);
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 50px;
+}
+
+.logo span {
+    color: var(--blue);
+    text-shadow: 0 0 15px rgba(87, 151, 255, 0.8);
+}
+
+.menu-title {
+    color: #72829e;
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+}
+
+.menu-item {
+    display: block;
+    text-decoration: none;
+    padding: 14px;
+    margin-bottom: 10px;
+    border-radius: 9px;
+    color: #aab8ce;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.menu-item:hover,
+.menu-item.active {
+    background: linear-gradient(110deg, #18315b, #102442);
+    color: #80b3ff;
+    transform: translateX(5px);
+    box-shadow: 0 5px 20px rgba(30, 100, 220, 0.15);
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 35px;
+}
+
+/* Header */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.topbar h1 {
+    font-size: 29px;
+    letter-spacing: -0.7px;
+}
+
+.back-link {
+    color: #80b3ff;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.description {
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 35px;
+}
+
+/* 3D statistic cards */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    perspective: 1000px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    position: relative;
+    min-height: 145px;
+    padding: 23px;
+    overflow: hidden;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    background: linear-gradient(
+        135deg,
+        rgba(24, 45, 76, 0.96),
+        rgba(12, 22, 40, 0.96)
+    );
+    box-shadow:
+        0 15px 30px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+    transform-style: preserve-3d;
+    transition: transform 0.45s ease, box-shadow 0.45s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-10px) rotateX(7deg) rotateY(-5deg);
+    box-shadow:
+        15px 25px 45px rgba(0, 0, 0, 0.45),
+        0 0 25px rgba(64, 130, 255, 0.16);
+}
+
+.stat-card::before {
+    content: "";
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    right: -65px;
+    top: -75px;
+    background: var(--card-glow, #367cff);
+    opacity: 0.20;
+    filter: blur(45px);
+    border-radius: 50%;
+}
+
+.stat-card::after {
+    content: "";
+    position: absolute;
+    height: 1px;
+    left: 20px;
+    right: 20px;
+    bottom: 0;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--card-glow, #367cff),
+        transparent
+    );
+}
+
+.stat-card p {
+    color: #a4b4ce;
+    font-size: 13px;
+    margin-bottom: 18px;
+    transform: translateZ(20px);
+}
+
+.stat-card h2 {
+    font-size: 34px;
+    transform: translateZ(35px);
+}
+
+.stat-card small {
+    display: block;
+    color: #7286a5;
+    margin-top: 9px;
+    transform: translateZ(15px);
+}
+
+.blue { color: #70a8ff; }
+.red { color: #ff6478; }
+.orange { color: #ffad5c; }
+.green { color: #55d6a0; }
+
+/* 3D panels */
+
+.panel {
+    position: relative;
+    padding: 26px;
+    margin-bottom: 25px;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    background: linear-gradient(
+        135deg,
+        rgba(19, 34, 57, 0.94),
+        rgba(12, 21, 38, 0.94)
+    );
+    box-shadow:
+        0 15px 35px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255,255,255,0.035);
+    transition: transform 0.4s ease, border-color 0.4s ease;
+}
+
+.panel:hover {
+    transform: translateY(-3px);
+    border-color: rgba(91, 143, 220, 0.48);
+}
+
+.panel h3 {
+    font-size: 17px;
+    margin-bottom: 20px;
+    transform: translateZ(15px);
+}
+
+.report-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 17px 0;
+    border-bottom: 1px solid rgba(91, 143, 220, 0.14);
+    font-size: 13px;
+}
+
+.report-row:last-child {
+    border-bottom: none;
+}
+
+.report-row span {
+    color: #aab8ce;
+}
+
+.report-row strong {
+    color: white;
+}
+
+/* Threat alerts */
+
+.threat-item {
+    position: relative;
+    padding: 20px;
+    margin-bottom: 13px;
+    border-radius: 10px;
+    background: linear-gradient(
+        110deg,
+        rgba(67, 27, 42, 0.48),
+        rgba(30, 22, 37, 0.85)
+    );
+    border: 1px solid rgba(255, 100, 120, 0.3);
+    border-left: 4px solid #ff6478;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    transition: 0.35s ease;
+}
+
+.threat-item:hover {
+    transform: translateX(7px) translateZ(10px);
+    box-shadow: 0 10px 25px rgba(255, 70, 100, 0.12);
+}
+
+.threat-item strong {
+    color: #ff8795;
+    font-size: 14px;
+}
+
+.threat-item p {
+    color: #c1c9d8;
+    font-size: 13px;
+    margin-top: 10px;
+    line-height: 1.7;
+}
+
+.empty {
+    color: var(--muted);
+    padding: 20px 0;
+}
+
+/* Export section */
+
+.export-panel {
+    background: linear-gradient(
+        120deg,
+        rgba(19, 48, 88, 0.95),
+        rgba(14, 27, 48, 0.95)
+    );
+    border-color: rgba(87, 151, 255, 0.4);
+}
+
+.export-panel p {
+    color: #aab8ce;
+    line-height: 1.7;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.download-button {
+    display: inline-block;
+    background: linear-gradient(110deg, #2463c5, #398cff);
+    color: white;
+    text-decoration: none;
+    padding: 15px 23px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 8px 25px rgba(40, 110, 240, 0.25);
+    transition: 0.3s ease;
+}
+
+.download-button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(40, 110, 240, 0.4);
+}
+
+.footer {
+    text-align: center;
+    color: #63738e;
+    font-size: 12px;
+    margin-top: 45px;
+    padding-bottom: 20px;
+}
+
+/* Responsive */
+
+@media(max-width: 1100px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        width: 75px;
+        padding: 25px 10px;
+    }
+
+    .logo {
+        font-size: 17px;
+    }
+
+    .menu-title {
+        display: none;
+    }
+
+    .menu-item {
+        font-size: 11px;
+        padding: 12px 5px;
+    }
+
+    .main {
+        padding: 20px 14px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/effects.css') }}">
+</head>
+
+<body>
+
+<div class="background-glow glow-one"></div>
+<div class="background-glow glow-two"></div>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+    <div class="logo">Sentinel<span>X.</span></div>
+
+    <div class="menu-title">MAIN MENU</div>
+
+    <a href="/" class="menu-item">Dashboard</a>
+    <a href="/events" class="menu-item">Security Events</a>
+    <a href="/threats" class="menu-item">Threat Detection</a>
+    <a href="/ip-analysis" class="menu-item">IP Analysis</a>
+    <a href="/reports" class="menu-item active">Reports</a>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <h1>Security Reports</h1>
+        <a href="/" class="back-link">Back to Dashboard</a>
+    </header>
+
+    <p class="description">
+        Advanced security intelligence, threat analytics and
+        network activity reporting.
+    </p>
+
+    <!-- Statistics -->
+
+    <section class="stats">
+
+        <div class="stat-card" style="--card-glow:#5797ff">
+            <p>Total Security Events</p>
+            <h2 class="blue">{{ stats.total_events }}</h2>
+            <small>Recorded database events</small>
+        </div>
+
+        <div class="stat-card" style="--card-glow:#ff6478">
+            <p>Detected Threats</p>
+            <h2 class="red">{{ stats.detected_threats }}</h2>
+            <small>Recorded security alerts</small>
+        </div>
+
+        <div class="stat-card" style="--card-glow:#55d6a0">
+            <p>Monitored IP Addresses</p>
+            <h2 class="green">{{ stats.monitored_ips }}</h2>
+            <small>Unique source addresses</small>
+        </div>
+
+        <div class="stat-card" style="--card-glow:#ffad5c">
+            <p>High Severity Threats</p>
+            <h2 class="orange">{{ threat_stats.high }}</h2>
+            <small>High severity alerts</small>
+        </div>
+
+    </section>
+
+    <!-- Threat Summary -->
+
+    <section class="panel">
+
+        <h3>Threat Summary</h3>
+
+        <div class="report-row">
+            <span>Critical Threats</span>
+            <strong>{{ threat_stats.critical }}</strong>
+        </div>
+
+        <div class="report-row">
+            <span>High Severity Threats</span>
+            <strong>{{ threat_stats.high }}</strong>
+        </div>
+
+        <div class="report-row">
+            <span>Medium Severity Threats</span>
+            <strong>{{ threat_stats.medium }}</strong>
+        </div>
+
+        <div class="report-row">
+            <span>Total Threats</span>
+            <strong>{{ threat_stats.total }}</strong>
+        </div>
+
+    </section>
+
+    <!-- IP Activity -->
+
+    <section class="panel">
+
+        <h3>IP Activity Intelligence</h3>
+
+        {% if ip_data %}
+
+            {% for ip in ip_data %}
+
+                <div class="report-row">
+
+                    <span>{{ ip.source_ip }}</span>
+
+                    <strong>
+                        {{ ip.total_events }} events |
+                        {{ ip.failed_logins }} failed logins
+                    </strong>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="empty">No IP activity available.</p>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Detected Threats -->
+
+    <section class="panel">
+
+        <h3>Detected Security Threats</h3>
+
+        {% if threats %}
+
+            {% for threat in threats %}
+
+                <div class="threat-item">
+
+                    <strong>
+                        {{ threat.alert_type }} — {{ threat.severity }}
+                    </strong>
+
+                    <p>{{ threat.message }}</p>
+
+                    <p>
+                        Source IP: {{ threat.source_ip }}
+                        | Failed attempts: {{ threat.failed_attempts }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="empty">No threats have been recorded.</p>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Export -->
+
+    <section class="panel export-panel">
+
+        <h3>Export Security Intelligence</h3>
+
+        <p>
+            Download recorded security events and detected threats
+            in CSV format for further analysis in Microsoft Excel.
+        </p>
+
+        <a href="/reports/export" class="download-button">
+            Download CSV Security Report
+        </a>
+
+    </section>
+
+    <footer class="footer">
+        SentinelX Security Monitoring System | 2026
+    </footer>
+
+</main>
+</div>
+
+</body>
+</html>

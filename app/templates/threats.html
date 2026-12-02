@@ -1,0 +1,721 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Threat Detection | SentinelX</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/effects.css') }}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #080d18;
+            color: #e8eefc;
+            font-family: Arial, sans-serif;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            flex-shrink: 0;
+            background: #0d1525;
+            border-right: 1px solid #1d2b43;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 50px;
+        }
+
+        .logo span {
+            color: #4285ff;
+        }
+
+        .menu-title {
+            color: #72829e;
+            font-size: 11px;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-radius: 9px;
+            color: #aab8ce;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: #18315b;
+            color: #72aaff;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+        }
+
+        .back-link {
+            color: #80b3ff;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .description {
+            color: #8797b2;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .status {
+            color: #70d99b;
+            font-size: 12px;
+            margin-bottom: 25px;
+        }
+
+        .status.error {
+            color: #ff7888;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #111d31;
+            border: 1px solid #20314d;
+            border-radius: 13px;
+            padding: 22px;
+        }
+
+        .stat-card p {
+            color: #8b9ab3;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card h2 {
+            font-size: 30px;
+        }
+
+        .red { color: #ff6478; }
+        .orange { color: #ffad5c; }
+        .yellow { color: #f4d36b; }
+        .blue { color: #70a8ff; }
+
+        .panel {
+            background: #111d31;
+            border: 1px solid #20314d;
+            border-radius: 13px;
+            padding: 25px;
+        }
+
+        .panel-title {
+            font-size: 18px;
+            margin-bottom: 22px;
+        }
+
+        .threat-card {
+            background: #201923;
+            border: 1px solid #633b4b;
+            border-left: 4px solid #ff6478;
+            border-radius: 9px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+
+        .threat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 14px;
+        }
+
+        .threat-type {
+            color: #ff8795;
+            font-size: 14px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .severity {
+            color: #ff8795;
+            background: #48222d;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 6px 11px;
+            border-radius: 20px;
+        }
+
+        .severity.medium-severity {
+            color: #ffc078;
+            background: #49351f;
+        }
+
+        .severity.low-severity {
+            color: #70d99b;
+            background: #173b30;
+        }
+
+        .threat-message {
+            color: #c1c9d8;
+            font-size: 13px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .threat-meta {
+            margin-top: 15px;
+            padding-top: 14px;
+            border-top: 1px solid #45303b;
+            color: #93a1b7;
+            font-size: 12px;
+            line-height: 2;
+            overflow-wrap: anywhere;
+        }
+
+        .risk-section {
+            margin-top: 20px;
+            padding: 18px;
+            background: #111827;
+            border: 1px solid #293b55;
+            border-radius: 9px;
+        }
+
+        .risk-title {
+            color: #dce5f5;
+            font-size: 14px;
+            margin-bottom: 17px;
+        }
+
+        .risk-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .risk-level {
+            font-size: 11px;
+            font-weight: bold;
+            padding: 6px 11px;
+            border-radius: 20px;
+        }
+
+        .high {
+            color: #ff7888;
+            background: #48222d;
+        }
+
+        .medium {
+            color: #ffc078;
+            background: #49351f;
+        }
+
+        .low {
+            color: #70d99b;
+            background: #173b30;
+        }
+
+        .unknown {
+            color: #aab8ce;
+            background: #29364a;
+        }
+
+        .risk-number {
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .risk-track {
+            width: 100%;
+            height: 9px;
+            background: #29364a;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .risk-fill {
+            width: 0;
+            height: 100%;
+            background: #ff6478;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .risk-fill.medium-fill {
+            background: #ffad5c;
+        }
+
+        .risk-fill.low-fill {
+            background: #45c98b;
+        }
+
+        .risk-explanation {
+            margin-top: 15px;
+            color: #9eacc2;
+            font-size: 12px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .risk-explanation strong {
+            color: #dce5f5;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 45px 10px;
+            color: #8494ad;
+            line-height: 1.8;
+        }
+
+        .empty h3 {
+            color: #dce5f5;
+            margin-bottom: 10px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #63738e;
+            font-size: 12px;
+            margin-top: 45px;
+        }
+
+        @media (max-width: 1100px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                width: 75px;
+                padding: 25px 10px;
+            }
+
+            .logo {
+                font-size: 17px;
+            }
+
+            .menu-title {
+                display: none;
+            }
+
+            .menu-item {
+                font-size: 11px;
+                padding: 12px 5px;
+            }
+
+            .main {
+                padding: 20px 14px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo">Sentinel<span>X.</span></div>
+
+        <div class="menu-title">MAIN MENU</div>
+
+        <a href="/" class="menu-item">Dashboard</a>
+        <a href="/events" class="menu-item">Security Events</a>
+        <a href="/threats" class="menu-item active">Threat Detection</a>
+        <a href="/ip-analysis" class="menu-item">IP Analysis</a>
+        <a href="/reports" class="menu-item">Reports</a>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <h1>Threat Detection Centre</h1>
+            <a href="/" class="back-link">Back to Dashboard</a>
+        </header>
+
+        <p class="description">
+            Investigate suspicious activity detected by the
+            SentinelX security analysis engine.
+        </p>
+
+        <div class="status" id="systemStatus">
+            Security Monitoring System Active
+        </div>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <p>Total Detected Threats</p>
+                <h2 class="blue" id="totalThreats">{{ stats.total }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Critical Threats</p>
+                <h2 class="red" id="criticalThreats">{{ stats.critical }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>High Severity</p>
+                <h2 class="orange" id="highThreats">{{ stats.high }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Medium Severity</p>
+                <h2 class="yellow" id="mediumThreats">{{ stats.medium }}</h2>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h3 class="panel-title">Detected Security Threats</h3>
+
+            <div id="threatContainer">
+
+                {% if threats %}
+
+                    {% for threat in threats %}
+
+                        <div class="threat-card">
+
+                            <div class="threat-header">
+                                <span class="threat-type">{{ threat.alert_type }}</span>
+                                <span class="severity">{{ threat.severity }}</span>
+                            </div>
+
+                            <p class="threat-message">{{ threat.message }}</p>
+
+                            <div class="threat-meta">
+                                Source IP: {{ threat.source_ip }}<br>
+                                Failed Attempts: {{ threat.failed_attempts }}<br>
+                                Recorded: {{ threat.created_at }}
+                            </div>
+
+                            <div class="risk-section">
+
+                                <h4 class="risk-title">IP Behavioural Risk Analysis</h4>
+
+                                <div class="risk-header">
+
+                                    {% if threat.risk_level == "HIGH" %}
+                                        <span class="risk-level high">HIGH RISK</span>
+                                    {% elif threat.risk_level == "MEDIUM" %}
+                                        <span class="risk-level medium">MEDIUM RISK</span>
+                                    {% elif threat.risk_level == "LOW" %}
+                                        <span class="risk-level low">LOW RISK</span>
+                                    {% else %}
+                                        <span class="risk-level unknown">UNKNOWN</span>
+                                    {% endif %}
+
+                                    <span class="risk-number">
+                                        {{ threat.risk_score|default(0, true)|int }}/100
+                                    </span>
+
+                                </div>
+
+                                <div class="risk-track">
+                                    <div
+                                        class="risk-fill"
+                                        data-score="{{ threat.risk_score|default(0, true)|int }}"
+                                        data-level="{{ threat.risk_level|default('UNKNOWN', true) }}">
+                                    </div>
+                                </div>
+
+                                <div class="risk-explanation">
+                                    <strong>Risk Explanation:</strong><br>
+                                    {{ threat.risk_reason|default('No risk explanation available', true) }}
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="empty">
+                        <h3>No Threats Detected</h3>
+                        <p>The security analysis engine has not recorded any threats yet.</p>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            SentinelX Security Monitoring System | 2026
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+    let updateInProgress = false;
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (character) {
+            const entities = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            };
+
+            return entities[character];
+        });
+    }
+
+    function applyRiskBars() {
+        document.querySelectorAll(".risk-fill").forEach(function (bar) {
+            let score = Number(bar.dataset.score);
+            const level = String(bar.dataset.level || "UNKNOWN").toUpperCase();
+
+            if (!Number.isFinite(score)) {
+                score = 0;
+            }
+
+            score = Math.max(0, Math.min(100, score));
+
+            bar.style.width = score + "%";
+            bar.classList.remove("medium-fill", "low-fill");
+
+            if (level === "MEDIUM") {
+                bar.classList.add("medium-fill");
+            } else if (level === "LOW") {
+                bar.classList.add("low-fill");
+            }
+        });
+    }
+
+    function getRiskBadge(level) {
+        const normalized = String(level || "UNKNOWN").toUpperCase();
+
+        if (normalized === "HIGH") {
+            return '<span class="risk-level high">HIGH RISK</span>';
+        }
+
+        if (normalized === "MEDIUM") {
+            return '<span class="risk-level medium">MEDIUM RISK</span>';
+        }
+
+        if (normalized === "LOW") {
+            return '<span class="risk-level low">LOW RISK</span>';
+        }
+
+        return '<span class="risk-level unknown">UNKNOWN</span>';
+    }
+
+    function getSeverityClass(severity) {
+        const normalized = String(severity || "").toUpperCase();
+
+        if (normalized === "MEDIUM") {
+            return "medium-severity";
+        }
+
+        if (normalized === "LOW") {
+            return "low-severity";
+        }
+
+        return "";
+    }
+
+    function renderThreats(threats) {
+        const container = document.getElementById("threatContainer");
+
+        if (!Array.isArray(threats) || threats.length === 0) {
+            container.innerHTML = `
+                <div class="empty">
+                    <h3>No Threats Detected</h3>
+                    <p>The security analysis engine has not recorded any threats yet.</p>
+                </div>
+            `;
+            return;
+        }
+
+        const html = threats.map(function (threat) {
+            const scoreValue = Number(threat.risk_score);
+            const score = Number.isFinite(scoreValue)
+                ? Math.max(0, Math.min(100, scoreValue))
+                : 0;
+
+            const level = String(threat.risk_level || "UNKNOWN").toUpperCase();
+
+            return `
+                <div class="threat-card">
+
+                    <div class="threat-header">
+                        <span class="threat-type">
+                            ${escapeHTML(threat.alert_type)}
+                        </span>
+
+                        <span class="severity ${getSeverityClass(threat.severity)}">
+                            ${escapeHTML(threat.severity)}
+                        </span>
+                    </div>
+
+                    <p class="threat-message">
+                        ${escapeHTML(threat.message)}
+                    </p>
+
+                    <div class="threat-meta">
+                        Source IP: ${escapeHTML(threat.source_ip)}<br>
+                        Failed Attempts: ${escapeHTML(threat.failed_attempts)}<br>
+                        Recorded: ${escapeHTML(threat.created_at)}
+                    </div>
+
+                    <div class="risk-section">
+
+                        <h4 class="risk-title">
+                            IP Behavioural Risk Analysis
+                        </h4>
+
+                        <div class="risk-header">
+                            ${getRiskBadge(level)}
+
+                            <span class="risk-number">
+                                ${score}/100
+                            </span>
+                        </div>
+
+                        <div class="risk-track">
+                            <div
+                                class="risk-fill"
+                                data-score="${score}"
+                                data-level="${escapeHTML(level)}">
+                            </div>
+                        </div>
+
+                        <div class="risk-explanation">
+                            <strong>Risk Explanation:</strong><br>
+                            ${escapeHTML(threat.risk_reason || "No risk explanation available")}
+                        </div>
+
+                    </div>
+
+                </div>
+            `;
+        }).join("");
+
+        container.innerHTML = html;
+        applyRiskBars();
+    }
+
+    async function updateThreatData() {
+        if (updateInProgress) {
+            return;
+        }
+
+        updateInProgress = true;
+
+        try {
+            const response = await fetch("/api/threats-data", {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                },
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("Server returned HTTP " + response.status);
+            }
+
+            const data = await response.json();
+
+            if (!data || !data.stats || !Array.isArray(data.threats)) {
+                throw new Error("Unexpected API response format");
+            }
+
+            document.getElementById("totalThreats").textContent =
+                data.stats.total ?? 0;
+
+            document.getElementById("criticalThreats").textContent =
+                data.stats.critical ?? 0;
+
+            document.getElementById("highThreats").textContent =
+                data.stats.high ?? 0;
+
+            document.getElementById("mediumThreats").textContent =
+                data.stats.medium ?? 0;
+
+            renderThreats(data.threats);
+
+            const status = document.getElementById("systemStatus");
+            status.textContent = "Security Monitoring System Active | Live Updates";
+            status.classList.remove("error");
+
+        } catch (error) {
+            console.error("Threat update error:", error);
+
+            const status = document.getElementById("systemStatus");
+            status.textContent = "Live update unavailable. Showing last available data.";
+            status.classList.add("error");
+
+        } finally {
+            updateInProgress = false;
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        applyRiskBars();
+        updateThreatData();
+        setInterval(updateThreatData, 3000);
+    });
+</script>
+
+</body>
+</html>
